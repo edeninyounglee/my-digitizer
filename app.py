@@ -239,36 +239,116 @@ def zoom_box(W, H, zoom, cx, cy):
 # --------------------------------------------------------------------------
 # Styling (works in light and dark themes)
 # --------------------------------------------------------------------------
+LOGO_SVG = (
+    "<svg width='46' height='46' viewBox='0 0 30 30' fill='none' aria-hidden='true'>"
+    "<path d='M6 4v20h20' stroke='#1e3a5f' stroke-width='2' stroke-linecap='round'/>"
+    "<path d='M8 21 Q15 18 17 12 T26 6' stroke='#b91c1c' stroke-width='1.6' fill='none'/>"
+    "<circle cx='12' cy='19' r='1.6' fill='#1e3a5f'/>"
+    "<circle cx='17' cy='12.5' r='1.6' fill='#1e3a5f'/>"
+    "<circle cx='22' cy='8.5' r='1.6' fill='#1e3a5f'/></svg>"
+)
+
 CSS = """
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300,0,0&display=swap');
+
+/* graph-paper page */
+[data-testid="stAppViewContainer"], .stApp {
+  background-color: #fbf8f1;
+  background-image: linear-gradient(#ece4d0 1px, transparent 1px),
+                    linear-gradient(90deg, #ece4d0 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+[data-testid="stHeader"] {background: transparent;}
+[data-testid="stSidebar"] {background: #f3ecdb; border-right: 1.5px solid #1e3a5f;}
 .block-container {padding-top: 2rem; max-width: 1500px;}
-.pd-hero {background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 55%, #0891b2 100%);
-  color: #fff; padding: 18px 24px; border-radius: 14px; margin-bottom: 12px;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, .25);}
-.pd-title {font-size: 1.75rem; font-weight: 700; line-height: 1.2;}
-.pd-sub {opacity: .92; margin-top: 4px; font-size: .95rem;}
+h1, h2, h3, h4, .pd-title, .pd-card-title, .pd-side-h {
+  font-family: 'Source Serif 4', Georgia, serif !important; color: #1e3a5f;}
+
+.msym {font-family: 'Material Symbols Outlined'; font-weight: 300; font-size: 1.25em;
+  line-height: 1; vertical-align: -0.22em; font-style: normal; letter-spacing: normal;
+  text-transform: none; display: inline-block; white-space: nowrap;
+  -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga';}
+
+/* header */
+.pd-hero {display: flex; align-items: center; gap: 16px; padding: 6px 2px 14px;
+  border-bottom: 2px solid #1e3a5f; margin-bottom: 14px;}
+.pd-title {font-size: 2rem; font-weight: 600; line-height: 1.1;}
+.pd-sub {font-family: 'Source Serif 4', Georgia, serif; font-style: italic;
+  color: #5b6b7f; margin-top: 4px;}
+.pd-fig {margin-left: auto; font-family: 'Source Serif 4', Georgia, serif; font-size: .85rem;
+  color: #b91c1c; border: 1.5px solid #b91c1c; padding: 2px 10px; border-radius: 3px;
+  transform: rotate(-3deg);}
+
+/* step tracker */
 .pd-steps {display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 16px;}
-.pd-step {padding: 5px 14px; border-radius: 999px; font-size: .85rem;
-  border: 1px solid rgba(148, 163, 184, .5); opacity: .75;}
-.pd-step.done {background: rgba(34, 197, 94, .15); border-color: rgba(34, 197, 94, .6);
-  opacity: 1;}
-.pd-step.now {background: rgba(37, 99, 235, .15); border-color: rgba(37, 99, 235, .8);
-  font-weight: 600; opacity: 1;}
-.pd-card-title {font-weight: 700; font-size: 1.05rem; margin-bottom: 6px;}
-.pd-side-h {font-weight: 700; font-size: 1.1rem; margin: 4px 0 6px;}
+.pd-step {padding: 4px 14px; border-radius: 3px; font-size: .88rem; color: #1e3a5f;
+  border: 1.5px dashed #9fb0c4; background: #fbf8f1;
+  font-family: 'Source Serif 4', Georgia, serif;}
+.pd-step.done {background: #1e3a5f; color: #fbf8f1; border: 1.5px solid #1e3a5f;}
+.pd-step.now {border: 1.5px solid #b91c1c; color: #b91c1c; font-weight: 600;}
+
+/* cards (bordered containers) */
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) ,
+div[data-testid="stVerticalBlock"][class*="border"] {
+  background: #fffdf8; border-color: #1e3a5f !important; border-radius: 4px !important;}
+.pd-card-title {font-weight: 600; font-size: 1.1rem; margin-bottom: 6px;
+  border-bottom: 1px solid #d9cfb8; padding-bottom: 4px;}
+.pd-card-title .msym {color: #b91c1c; margin-right: 4px;}
+.pd-side-h {font-weight: 600; font-size: 1.15rem; margin: 4px 0 6px;}
+.pd-side-h .msym {color: #b91c1c; margin-right: 4px;}
+
+/* buttons */
+.stButton button, .stDownloadButton button {border-radius: 3px; border: 1.5px solid #1e3a5f;
+  color: #1e3a5f; background: #fbf8f1; font-family: 'Source Serif 4', Georgia, serif;}
+.stButton button:hover, .stDownloadButton button:hover {background: #ece4d0;
+  border-color: #b91c1c; color: #b91c1c;}
+.stButton button[kind="primary"], .stDownloadButton button[kind="primary"],
+[data-testid="stBaseButton-primary"] {background: #1e3a5f; color: #fbf8f1;}
+.stButton button[kind="primary"]:hover, .stDownloadButton button[kind="primary"]:hover,
+[data-testid="stBaseButton-primary"]:hover {background: #b91c1c; color: #fff;
+  border-color: #b91c1c;}
+
+/* plot panel */
 .pd-hint {display: flex; justify-content: space-between; align-items: center;
-  font-size: .95rem; margin-bottom: 8px;}
-.pd-hint span {font-size: .8rem; opacity: .65;}
+  font-family: 'Source Serif 4', Georgia, serif; font-size: 1rem; color: #1e3a5f;
+  margin-bottom: 8px;}
+.pd-hint .msym {color: #b91c1c; margin-right: 4px;}
+.pd-hint span.z {font-size: .8rem; color: #5b6b7f; font-style: italic;}
 .pd-legend {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;}
-.pd-chip {display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
-  border-radius: 999px; font-size: .82rem; background: rgba(148, 163, 184, .15);
-  border: 1px solid transparent;}
-.pd-chip.active {border-color: rgba(37, 99, 235, .8); font-weight: 600;}
-.pd-dot {width: 10px; height: 10px; border-radius: 50%; display: inline-block;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .8);}
-.pd-how-icon {font-size: 1.8rem;}
+.pd-chip {display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px;
+  border-radius: 3px; font-size: .85rem; border: 1px dashed #9fb0c4; color: #1e3a5f;
+  background: #fbf8f1; font-family: 'Source Serif 4', Georgia, serif;}
+.pd-chip.active {border: 1.5px solid #1e3a5f; font-weight: 600;}
+.pd-dot {width: 10px; height: 10px; border-radius: 50%; display: inline-block;}
+.pd-how-icon {font-size: 2rem; color: #b91c1c;}
+.pd-how-icon .msym {font-size: 2.2rem;}
 </style>
 """
+
+
+
+def icon(name):
+    """HTML for a Material Symbols line icon (used inside custom HTML)."""
+    return f"<span class='msym'>{name}</span>"
+
+
+def make_logo_image(size=64):
+    """The app logo (axes, a red curve and data points) as a small image,
+    used as the browser-tab icon."""
+    im = Image.new("RGBA", (size, size), (251, 248, 241, 255))
+    d = ImageDraw.Draw(im)
+    k = size / 30
+    ink, red = (30, 58, 95), (185, 28, 28)
+    d.line([(6 * k, 4 * k), (6 * k, 24 * k), (26 * k, 24 * k)], fill=ink, width=round(1.8 * k))
+    curve = [(8 + t * 18, 21 - 15 * (t ** 0.6)) for t in [i / 20 for i in range(21)]]
+    d.line([(x * k, y * k) for x, y in curve], fill=red, width=round(1.6 * k))
+    for t in (0.2, 0.5, 0.8):  # dots sit on the curve
+        x, y = 8 + 18 * t, 21 - 15 * (t ** 0.6)
+        r = 2.2 * k
+        d.ellipse([x * k - r, y * k - r, x * k + r, y * k + r], fill=ink)
+    return im
 
 
 # --------------------------------------------------------------------------
@@ -278,7 +358,7 @@ def main():
     import streamlit as st
     from streamlit_image_coordinates import streamlit_image_coordinates
 
-    st.set_page_config(page_title="Plot Digitizer", page_icon="📈", layout="wide")
+    st.set_page_config(page_title="Plot Digitizer", page_icon=make_logo_image(), layout="wide")
     ss = st.session_state
 
     # ---------- state helpers ----------
@@ -320,9 +400,10 @@ def main():
 
     def hero():
         st.markdown(
-            "<div class='pd-hero'><div class='pd-title'>📈 Plot Digitizer</div>"
+            f"<div class='pd-hero'>{LOGO_SVG}<div><div class='pd-title'>Plot Digitizer</div>"
             "<div class='pd-sub'>Turn a picture of a graph back into numbers: upload it, "
-            "calibrate the axes, click the data, download a CSV.</div></div>",
+            "calibrate the axes, click the data, download a CSV.</div></div>"
+            "<div class='pd-fig'>Fig. 1 &rarr; data</div></div>",
             unsafe_allow_html=True)
 
     def stepper(done):
@@ -332,15 +413,16 @@ def main():
         html = []
         for i, (lab, d) in enumerate(zip(labels, done)):
             cls = "done" if d else ("now" if i == first_open else "")
-            html.append(f"<span class='pd-step {cls}'>{'✓ ' if d else ''}{lab}</span>")
+            html.append(f"<span class='pd-step {cls}'>{icon('check') + ' ' if d else ''}{lab}</span>")
         st.markdown(f"<div class='pd-steps'>{''.join(html)}</div>", unsafe_allow_html=True)
 
-    def card_title(icon, text):
-        st.markdown(f"<div class='pd-card-title'>{icon} {text}</div>", unsafe_allow_html=True)
+    def card_title(icon_name, text):
+        st.markdown(f"<div class='pd-card-title'>{icon(icon_name)} {text}</div>",
+                    unsafe_allow_html=True)
 
     # ---------- sidebar: upload ----------
     with st.sidebar:
-        st.markdown("<div class='pd-side-h'>📁 Image</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='pd-side-h'>{icon('image')} Image</div>", unsafe_allow_html=True)
         up = st.file_uploader("Graph image", type=["png", "jpg", "jpeg", "gif", "tif", "tiff", "bmp"],
                               help="Colour or greyscale PNG, JPG, GIF or TIFF.",
                               label_visibility="collapsed")
@@ -349,20 +431,20 @@ def main():
 
     if up is None:
         stepper([False, False, False, False])
-        st.info("👈 **Start by uploading an image of a plot** in the sidebar "
-                "(PNG, JPG, GIF or TIFF; colour or greyscale).")
+        st.info("**Start by uploading an image of a plot** in the sidebar "
+                "(PNG, JPG, GIF or TIFF; colour or greyscale).", icon=":material/arrow_back:")
         cols = st.columns(4)
         how = [
-            ("📁", "Upload", "A screenshot, photo or scan of a graph. Crooked scans are fine."),
-            ("🎯", "Calibrate", "Click two labelled ticks on each axis (X1, X2, Y1, Y2) and type "
+            ("image", "Upload", "A screenshot, photo or scan of a graph. Crooked scans are fine."),
+            ("straighten", "Calibrate", "Click two labelled ticks on each axis (X1, X2, Y1, Y2) and type "
                                "their values. Tick *Log* for log axes."),
-            ("🖱️", "Digitize", "Click each data point. Make a new dataset, with its own colour, "
+            ("edit", "Digitize", "Click each data point. Make a new dataset, with its own colour, "
                               "for each curve."),
-            ("⬇️", "Export", "Name your axes and download everything as one CSV file."),
+            ("table_view", "Export", "Name your axes and download everything as one CSV file."),
         ]
-        for col, (icon, title, text) in zip(cols, how):
+        for col, (icon_name, title, text) in zip(cols, how):
             with col.container(border=True):
-                st.markdown(f"<div class='pd-how-icon'>{icon}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='pd-how-icon'>{icon(icon_name)}</div>", unsafe_allow_html=True)
                 st.markdown(f"**{title}**")
                 st.caption(text)
         st.stop()
@@ -383,7 +465,7 @@ def main():
         st.caption(f"{up.name} · {W}×{H} px")
         st.divider()
 
-        st.markdown("<div class='pd-side-h'>📐 Axes</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='pd-side-h'>{icon('straighten')} Axes</div>", unsafe_allow_html=True)
         xlabel = st.text_input("X-axis label", value="x", key="xlabel",
                                placeholder="e.g. Time (s)")
         ylabel = st.text_input("Y-axis label", value="y", key="ylabel",
@@ -402,7 +484,7 @@ def main():
         st.caption("Scientific notation like `1e-3` works.")
         st.divider()
 
-        st.markdown("<div class='pd-side-h'>🔍 View</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='pd-side-h'>{icon('zoom_in')} View</div>", unsafe_allow_html=True)
         zoom = st.select_slider("Zoom", options=[1, 1.5, 2, 3, 4, 6, 8], value=1,
                                 help="Zoom in to click more precisely.")
         if zoom > 1:
@@ -436,7 +518,7 @@ def main():
     with right_col:
         # ---- click mode ----
         with st.container(border=True):
-            card_title("🎯", "Click mode")
+            card_title("ads_click", "Click mode")
             mode = st.radio("What does a click do?", ["Calibrate axes", "Add data points"],
                             key="mode", horizontal=True, label_visibility="collapsed")
 
@@ -446,7 +528,7 @@ def main():
                 st.info(f"Click on **{target}**: {CAL_HELP[target]}. "
                         f"Then enter its value in the sidebar.")
                 st.caption(f"{n_cal} of 4 calibration points placed")
-                if st.button("↺ Reset calibration points", use_container_width=True):
+                if st.button(":material/restart_alt: Reset calibration points", use_container_width=True):
                     ss.cal_pts = {k: None for k in CAL_KEYS}
                     ss.pending_cal_target = "X1"
                     st.rerun()
@@ -460,11 +542,11 @@ def main():
                 msg = "Axes calibrated"
                 if abs(cal.rotation_deg) > 0.3:
                     msg += f" · rotation of {cal.rotation_deg:.1f}° corrected"
-                st.success(msg, icon="✅")
+                st.success(msg, icon=":material/check_circle:")
 
         # ---- datasets ----
         with st.container(border=True):
-            card_title("🗂️", "Datasets")
+            card_title("stacked_line_chart", "Datasets")
             ids = [ds["id"] for ds in ss.datasets]
             names = {ds["id"]: ds["name"] for ds in ss.datasets}
             counts = {ds["id"]: len(ds["points"]) for ds in ss.datasets}
@@ -482,22 +564,22 @@ def main():
 
             b1, b2 = st.columns(2)
             b3, b4 = st.columns(2)
-            if b1.button("➕ New", use_container_width=True, type="primary",
+            if b1.button(":material/add: New", use_container_width=True, type="primary",
                          help="Start a new dataset (new colour)"):
                 new_dataset()
                 ss.pending_mode = "Add data points"
                 st.rerun()
-            if b2.button("↶ Undo", use_container_width=True, disabled=not ds["points"],
+            if b2.button(":material/undo: Undo", use_container_width=True, disabled=not ds["points"],
                          help="Remove the last point of this dataset"):
                 ds["points"].pop()
                 ss.editor_ver += 1
                 st.rerun()
-            if b3.button("🧹 Clear", use_container_width=True, disabled=not ds["points"],
+            if b3.button(":material/ink_eraser: Clear", use_container_width=True, disabled=not ds["points"],
                          help="Remove all points of this dataset"):
                 ds["points"].clear()
                 ss.editor_ver += 1
                 st.rerun()
-            if b4.button("🗑 Delete", use_container_width=True, help="Delete this dataset"):
+            if b4.button(":material/delete: Delete", use_container_width=True, help="Delete this dataset"):
                 ss.datasets = [d for d in ss.datasets if d["id"] != ds["id"]]
                 if not ss.datasets:
                     new_dataset()
@@ -507,7 +589,7 @@ def main():
 
         # ---- live editable table (bonus) ----
         with st.container(border=True):
-            card_title("📋", f"Points in “{ds['name']}”")
+            card_title("table_rows", f"Points in “{ds['name']}”")
             if cal:
                 data = [cal.to_data(p) for p in ds["points"]]
                 df = pd.DataFrame(data, columns=["x", "y"], dtype=float)
@@ -543,7 +625,7 @@ def main():
 
         # ---- export ----
         with st.container(border=True):
-            card_title("⬇️", "Export")
+            card_title("download", "Export")
             if not cal:
                 st.caption("Calibrate the axes to enable the download.")
             elif n_pts == 0:
@@ -552,7 +634,7 @@ def main():
                 sort_x = st.checkbox("Sort each dataset by x", value=False)
                 exportable = [d for d in ss.datasets if d["points"]]
                 csv_text = build_csv(exportable, cal, xlabel, ylabel, sort_x)
-                st.download_button("⬇️ Download CSV", csv_text, file_name="digitized_data.csv",
+                st.download_button(":material/download: Download CSV", csv_text, file_name="digitized_data.csv",
                                    mime="text/csv", type="primary", use_container_width=True)
                 with st.expander("Preview CSV"):
                     st.code(csv_text, language=None)
@@ -561,10 +643,11 @@ def main():
     with left_col:
         with st.container(border=True):
             if mode == "Calibrate axes":
-                hint = f"🎯 Click to place <b>{ss.get('cal_target', 'X1')}</b>"
+                hint = f"{icon('my_location')} Click to place <b>{ss.get('cal_target', 'X1')}</b>"
             else:
-                hint = (f"🖱️ Click to add a point to <b>{html_escape(active_ds()['name'])}</b>")
-            st.markdown(f"<div class='pd-hint'>{hint}<span>zoom {zoom}×</span></div>",
+                hint = (f"{icon('edit')} Click to add a point to "
+                        f"<b>{html_escape(active_ds()['name'])}</b>")
+            st.markdown(f"<div class='pd-hint'><div>{hint}</div><span class='z'>zoom {zoom}×</span></div>",
                         unsafe_allow_html=True)
             box = zoom_box(W, H, zoom, cx, cy)
             view, scale = render_view(img, box, disp_w, ss.cal_pts, ss.datasets,
